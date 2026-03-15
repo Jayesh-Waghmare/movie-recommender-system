@@ -40,7 +40,6 @@ def recommend(movie):
         recommended_movies.append(movies.iloc[i[0]].title)
         # Fetch poster from API
         recommended_movies_posters.append(fetch_poster(movie_id))
-        time.sleep(0.5)
 
     return recommended_movies, recommended_movies_posters
 
@@ -52,7 +51,7 @@ similarity = pickle.load(open('similarity.pkl', 'rb'))
 st.title('Movie Recommender System')
 
 selected_movie_name = st.selectbox(
-    'Select the name of the movie',
+    'Type or select a movie from the dropdown',
     movies['title'].values
 )
 
@@ -64,4 +63,4 @@ if st.button('Recommend'):
     for col, name, poster in zip(cols, names, posters):
         with col:
             st.caption(name)
-            st.image(poster, width='stretch')
+            st.image(poster, width="stretch")
