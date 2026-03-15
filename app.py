@@ -1,8 +1,8 @@
 import streamlit as st
 import pickle
+import gzip
 import pandas as pd
 import requests
-import time
 import os
 from dotenv import load_dotenv
 
@@ -43,10 +43,14 @@ def recommend(movie):
 
     return recommended_movies, recommended_movies_posters
 
-movies_dict = pickle.load(open('movie_dict.pkl', 'rb'))
+# Load compressed movie dictionary
+with gzip.open('movie_dict.pkl.gz', 'rb') as f:
+    movies_dict = pickle.load(f)
 movies = pd.DataFrame(movies_dict)
 
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+# Load compressed similarity matrix
+with gzip.open('similarity.pkl.gz', 'rb') as f:
+    similarity = pickle.load(f)
 
 st.title('Movie Recommender System')
 
