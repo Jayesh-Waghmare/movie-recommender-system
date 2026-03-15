@@ -9,6 +9,20 @@ from dotenv import load_dotenv
 load_dotenv()
 API_KEY = os.getenv("TMDB_API_KEY")
 
+@st.cache_resource
+def load_data():
+    with gzip.open('movie_dict.pkl.gz', 'rb') as f:
+        movies_dict = pickle.load(f)
+
+    with gzip.open('similarity.pkl.gz', 'rb') as f:
+        similarity = pickle.load(f)
+
+    movies = pd.DataFrame(movies_dict)
+    return movies, similarity
+
+movies, similarity = load_data()
+
+
 @st.cache_data
 def fetch_poster(movie_id):
     try:
@@ -43,14 +57,6 @@ def recommend(movie):
 
     return recommended_movies, recommended_movies_posters
 
-# Load compressed movie dictionary
-with gzip.open('movie_dict.pkl.gz', 'rb') as f:
-    movies_dict = pickle.load(f)
-movies = pd.DataFrame(movies_dict)
-
-# Load compressed similarity matrix
-with gzip.open('similarity.pkl.gz', 'rb') as f:
-    similarity = pickle.load(f)
 
 st.title('Movie Recommender System')
 
@@ -60,7 +66,9 @@ selected_movie_name = st.selectbox(
 )
 
 if st.button('Recommend'):
-    names, posters = recommend(selected_movie_name)
+
+    with st.spinner("Finding similar movies... 🎬"):
+        names, posters = recommend(selected_movie_name)
 
     cols = st.columns(len(names))  
 
